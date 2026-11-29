@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T03:52:22.519Z",
+  "generatedAt": "2026-11-29T04:26:32.092Z",
   "sourceFiles": [
     "data/common.json",
     "data/fio.json",
@@ -215,10 +215,10 @@
   "status": "passed",
   "testStatus": "passed",
   "tests": {
-    "generatedAt": "2026-11-29T03:52:22.687Z",
+    "generatedAt": "2026-11-29T04:26:32.202Z",
     "status": "passed",
-    "passed": 22,
-    "total": 22,
+    "passed": 25,
+    "total": 25,
     "routes": [
       {
         "route": "fio",
@@ -323,6 +323,18 @@
       },
       {
         "name": "固定地图入口遵守主线条件、截止日期和回忆日期，不锁定可选事件",
+        "status": "passed"
+      },
+      {
+        "name": "下一时段固定行程直接预选地图，当前到期主线始终优先",
+        "status": "passed"
+      },
+      {
+        "name": "下一行程预览按跨日后的条件、截止日期和回忆日期解析且不修改存档",
+        "status": "passed"
+      },
+      {
+        "name": "预告模拟真实走时的约定失约与信任变化，但不会提前处罚玩家",
         "status": "passed"
       },
       {

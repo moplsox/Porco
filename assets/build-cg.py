@@ -3,7 +3,7 @@ from pathlib import Path as _LegacyPath
 import json as _legacy_json
 _legacy_manifest = _LegacyPath(__file__).parent / 'manifest.json'
 if _legacy_manifest.exists() and _legacy_json.loads(_legacy_manifest.read_text()).get('styleVersion') == 'film-reference-v2':
-    raise SystemExit('v1 art generator is archived. Keep the reviewed PNGs and run scripts/integrate-reference-art.mjs instead.')
+    raise SystemExit('v1 art generator is archived. Keep the approved source PNGs; current portrait exporters are scripts/export-fio-busts.py, scripts/export-gina-busts.py and scripts/export-porco-busts.py.')
 
 exec((__import__('pathlib').Path(__file__).parent/'build-art.py').read_text().split('# Detailed original vector')[0])
 import importlib.util,json

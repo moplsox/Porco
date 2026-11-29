@@ -1,5 +1,7 @@
 # 菲尔透明立绘修正 v19
 
+> 历史版本记录。v20 起只保留本版六套服装的 neutral 全身 PNG；另外30张非 neutral 全身 PNG 已由原图头肩像替代，并在旧素材清理中删除。以下36张及其 SHA256 描述的是 v19 当时的成品，不是当前游戏的文件清单。当前显示方案见 [FIO-BUST.md](FIO-BUST.md)，删除清单见 [PORTRAIT-CLEANUP.json](PORTRAIT-CLEANUP.json)。
+
 版本：`native-seam-edge-v19`。保留用户选定的六套服装、每套六种表情，共36张完整透明PNG；旧 `fio-swim-*` 六槽继续别名到游泳后湿装。
 
 本轮沿用现有姿势、衣服、头发和脸部外轮廓。面部只修复原表情局部覆盖的肤色接缝及旧笔画残留，表情细节来自既有认可图。边缘只清理纸底残留和已确认的发丝空隙，并保护深色轮廓、白衣、眼睛高光及湿装水滴；同一服装六种表情共用完全一致的透明度及身体。未生成新人物图。
@@ -14,4 +16,4 @@
 - 纸边、发丝孔洞、内区及水滴保护记录：[FIO-EDGE-REPAIR.json](FIO-EDGE-REPAIR.json)
 - 认可原图及蓝短裤干泳装来源：[APPROVED-PORTRAITS.json](APPROVED-PORTRAITS.json)
 
-`python3 scripts/test-fio-native.py` 检查36张RGBA、42个槽位、六表情互异、固定透明轮廓和身体、干湿分离、水滴与高光保护及母版SHA。离线和托管打包另由对应测试检查PNG已收集并只绘制一次。静态与VM检查不代表浏览器画面检查。
+当前 `python3 scripts/test-fio-native.py` 检查六张 neutral 母版未变、30张原图头肩像、42个槽位、干湿分离及透明通道。离线和托管打包另由对应测试检查PNG已收集并只绘制一次。静态与VM检查不代表浏览器画面检查。

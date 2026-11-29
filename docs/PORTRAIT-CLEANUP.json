@@ -1,0 +1,441 @@
+{
+  "version": "obsolete-portrait-cleanup-v23",
+  "baseline": "be39e881afa06edc554fafd389da12c6a9854409",
+  "deletedCount": 84,
+  "deletedBytes": 91886364,
+  "retained": {
+    "nativeNeutralPNGs": 6,
+    "currentExpressionBustPNGs": 65,
+    "approvedSourceAtlases": 13,
+    "approvedSourceAtlasesRuntimeRequired": 7,
+    "approvedSourceAtlasesExporterAndProofOnly": 6
+  },
+  "reason": "The game and current exporters no longer use these old portraits. The old v2 integration/review helpers were also retired; no package.json task calls them. Current artwork, manifest bindings, approved source atlases, backgrounds, and CGs are unchanged.",
+  "files": [
+    {
+      "path": "assets/portrait-fio-date-atlas.png",
+      "bytes": 1544601,
+      "sha256": "6c803098e1da154283069da96f1ae708e749b5f83c1887ee060e253b26aef9bf"
+    },
+    {
+      "path": "assets/portrait-fio-date-neutral.png",
+      "bytes": 1508512,
+      "sha256": "c24f5815908b053acdcb78083520d2c9ca674e3e5d78f2bc1ce1329431021f0c"
+    },
+    {
+      "path": "assets/portrait-fio-date-sad.png",
+      "bytes": 1494346,
+      "sha256": "a2de89e6f12080a57667db59c449e18ccdccc11cc54ff19172b20b511e5db857"
+    },
+    {
+      "path": "assets/portrait-fio-date-serious.png",
+      "bytes": 1487492,
+      "sha256": "4f638da7d63575f1b402e2e5f672126518b966195a7e4253631d2bce5ed0bb69"
+    },
+    {
+      "path": "assets/portrait-fio-date-smile.png",
+      "bytes": 1484342,
+      "sha256": "4050f98bd85d00d574b62db182d494e04d61b1ef5a31d121c96d71b35ed2d585"
+    },
+    {
+      "path": "assets/portrait-fio-date-surprise.png",
+      "bytes": 1490072,
+      "sha256": "7cb02f5284ad9654e2ca23fefc601bff2739ec176e506a55b0bf7ce37165deca"
+    },
+    {
+      "path": "assets/portrait-fio-date-tired.png",
+      "bytes": 1490016,
+      "sha256": "c5d4b9a06bf96553064104819d00c9ea89c81644152284b0d9535cf0bc948af7"
+    },
+    {
+      "path": "assets/portrait-fio-flight-atlas.png",
+      "bytes": 1671482,
+      "sha256": "23723fbc69096203d70f68e65ebf0da37b4923720eac860a7010ca52c7b16d8c"
+    },
+    {
+      "path": "assets/portrait-fio-flight-neutral.png",
+      "bytes": 1678274,
+      "sha256": "6657d830010366ec8ac0b98d4fe6da48b7bae8d0baee9af12177d578936416c5"
+    },
+    {
+      "path": "assets/portrait-fio-flight-sad.png",
+      "bytes": 1678325,
+      "sha256": "aa917a188996489d3232cef63afbadbedfc80a4cc5e346ef859e43a2e74fa1c4"
+    },
+    {
+      "path": "assets/portrait-fio-flight-serious.png",
+      "bytes": 1655223,
+      "sha256": "2e0b459709ea7818804b9d2bbd5a9c445b789a5161f9f1384c02d4fc0be3cf8d"
+    },
+    {
+      "path": "assets/portrait-fio-flight-smile.png",
+      "bytes": 1671431,
+      "sha256": "1bfe87e38173b4bbad633fb8854efcd3eaafffee6ba20e80181c8ec127e054a9"
+    },
+    {
+      "path": "assets/portrait-fio-flight-surprise.png",
+      "bytes": 1692521,
+      "sha256": "7ea6e5179a878d2c229600ca39ecc56be4b33b196abcdd12d2a7fd8441327f4f"
+    },
+    {
+      "path": "assets/portrait-fio-flight-tired.png",
+      "bytes": 1669538,
+      "sha256": "e4475259df0b40aca11feeaa052c592a5ed8e2a0d675a32233736b3021015f2f"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-date-sad.png",
+      "bytes": 261835,
+      "sha256": "bd8ff7b254925e2f25832c04e421760d80d7d9bb94ea8f25a04a5cedd1cb6aee"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-date-serious.png",
+      "bytes": 262024,
+      "sha256": "d0530722ceff6f2ba8274b682f0e06380d1ce309f100a0a9947cc6577dc8471f"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-date-smile.png",
+      "bytes": 262570,
+      "sha256": "48d8f6b552165eb49b836ec47bb0b5f6e818309ba9e0cf174f2cf4891e36f9b5"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-date-surprise.png",
+      "bytes": 262505,
+      "sha256": "2c1c9aafe92c776ba691984d6662caa6b6a64819724ad7f09ac5f2bd17effe66"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-date-tired.png",
+      "bytes": 261720,
+      "sha256": "2d3f167c5f9864d76725f785d7502d943442381722c7fd6603b09f56a8630b7d"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-flight-sad.png",
+      "bytes": 326093,
+      "sha256": "e574aad362645af1c03bad8f9a210d910cf49d0759328e0e34e49b586b59d608"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-flight-serious.png",
+      "bytes": 326274,
+      "sha256": "ffed92131a3257009953974fbba63490332b6d4bccc9fe39ebe8fa942af2cf59"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-flight-smile.png",
+      "bytes": 326698,
+      "sha256": "90cb803cbd0b8f258ae86cd4fa5131ea017d30dcb42e72f36ffcdb7cc7374f57"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-flight-surprise.png",
+      "bytes": 326280,
+      "sha256": "30ff66c0ead530c6a9798ae59172ab9a990129d47a1ef2bcd5a65fee001709ad"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-flight-tired.png",
+      "bytes": 326020,
+      "sha256": "f4ce74c0e9fe9053a4b0795d2247bdb1cba10d59e30ebd3ced8904ad22947829"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-strawhat-sad.png",
+      "bytes": 334517,
+      "sha256": "efb7771162f2a5bf4ec0a546be8110fd2be6f0b1202bc50f82d779cb4e95f6b9"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-strawhat-serious.png",
+      "bytes": 334483,
+      "sha256": "08c1158058c1035c0aabdd9253f2a4db9ae1b11cead498c683bbcb2935a7a776"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-strawhat-smile.png",
+      "bytes": 334733,
+      "sha256": "40d930489839fa04f9e1253f802748cec74e8253608c3d3b3658e4eefa7ad9f8"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-strawhat-surprise.png",
+      "bytes": 334621,
+      "sha256": "4169a73b32eacd42fdb65820c16d29f5b8f4a0962675bdda1461f0b38215a743"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-strawhat-tired.png",
+      "bytes": 334147,
+      "sha256": "bf9f270d4770d414785a4224be9e5b39c93c9c6917377dcbfadc9e84e704557a"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-dry-sad.png",
+      "bytes": 249885,
+      "sha256": "1340d44f7d43950cc084aa4762516470f4d40a24fcc7d336fb727ca0fb3a0337"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-dry-serious.png",
+      "bytes": 250311,
+      "sha256": "2fe90428aa1257cc51920c21abbd25af11102905e574bb4ab62d475868102903"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-dry-smile.png",
+      "bytes": 250522,
+      "sha256": "ce4d330b6f3580e2eb4082ed6566ab8cd3d7292b38ec0591e0655382f19f7c18"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-dry-surprise.png",
+      "bytes": 250362,
+      "sha256": "14708b1781d72e1b6393463de085cc8d7786fea403a3eefdfaba63ea93ee74b4"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-dry-tired.png",
+      "bytes": 249862,
+      "sha256": "46b3a01665f808a5c07d261893cf0c7c88981375e88aa90694ab526c8cd2a657"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-wet-sad.png",
+      "bytes": 254291,
+      "sha256": "345bd1340bef23ef08f76f798f1881e653374e52003804f5da46db1ba6258edf"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-wet-serious.png",
+      "bytes": 254833,
+      "sha256": "5dd82dcfd85a741634943c3ba94f308d0981fc6116765add40116528143f1a90"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-wet-smile.png",
+      "bytes": 254837,
+      "sha256": "535c757c4b1ad157fd5ec284e91da764f3f399e18e3e8f87dd37e4930ccccb26"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-wet-surprise.png",
+      "bytes": 254867,
+      "sha256": "dc955b086accea63cb3ac9e30cba167cb00bfc8a9f547d5079aec643a083a08b"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-swim-wet-tired.png",
+      "bytes": 254364,
+      "sha256": "64067d5a62a4bf94f79ff70d3c4128879a9518975fa1ded84b201155ec0fae74"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-work-sad.png",
+      "bytes": 301944,
+      "sha256": "36240510af57b8514392b8f3f30c56a5645149ecc868324f6ad2de387cb022f2"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-work-serious.png",
+      "bytes": 302303,
+      "sha256": "a328b9c2a06bd1351a8618c3c0af6bbed5445fa38c9f72232b403ffce1ea6162"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-work-smile.png",
+      "bytes": 302640,
+      "sha256": "3e32123802fdde3c69ab7ca1bcde308b24cd799bebef110127b08cc573e9005b"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-work-surprise.png",
+      "bytes": 302220,
+      "sha256": "c4cc5a8cc29d2934f309792a9b083204eceed7c073828b6efb005e9ff03ce295"
+    },
+    {
+      "path": "assets/portrait-fio-native/fio-work-tired.png",
+      "bytes": 302105,
+      "sha256": "c8d7244f05644755429ad5d5c444115ce4f8755207141091f0c0e3bf7e57e43e"
+    },
+    {
+      "path": "assets/portrait-fio-strawhat-atlas.png",
+      "bytes": 1707609,
+      "sha256": "5fc06e8245258722831b01093d503ec21db5084f1c99b399a276d697a632757d"
+    },
+    {
+      "path": "assets/portrait-fio-swim-atlas.png",
+      "bytes": 1658311,
+      "sha256": "41809152f41d3cf23a8c00de21e3c5aa5d06b5516a3ad6c26756b1275b9c864e"
+    },
+    {
+      "path": "assets/portrait-fio-work-atlas.png",
+      "bytes": 1669580,
+      "sha256": "512982d906302880b15d2a10ce737ab4a8f0af40e5c82043165650ae92969027"
+    },
+    {
+      "path": "assets/portrait-fio-work-neutral.png",
+      "bytes": 1618699,
+      "sha256": "35ce88b3f6a3a9d61b9d52197e40c37e135bb4c3f03e17af0e194a666051a02e"
+    },
+    {
+      "path": "assets/portrait-fio-work-sad.png",
+      "bytes": 1623346,
+      "sha256": "c91b7e9701319b4c609eccb65219cc424cbe586f20706d9076195e5f59295c10"
+    },
+    {
+      "path": "assets/portrait-fio-work-serious.png",
+      "bytes": 1624180,
+      "sha256": "234fab03555ef2b8fc53b8b5e4729300b85fb8046a848cb90d38ec3dda10c664"
+    },
+    {
+      "path": "assets/portrait-fio-work-smile.png",
+      "bytes": 1649492,
+      "sha256": "ff8dbed8fa05e8804f881acad977a9bb46d749e3549262dda04b961b075b822b"
+    },
+    {
+      "path": "assets/portrait-fio-work-surprise.png",
+      "bytes": 1629375,
+      "sha256": "596d8b7dd7977305101ed11cd1549471c8c39d6caa78b399e5b44da9eb6c189d"
+    },
+    {
+      "path": "assets/portrait-fio-work-tired.png",
+      "bytes": 1628434,
+      "sha256": "bed7c8524ec202eede0ca56ed294f1b926b30df9390f069d2285287050061c08"
+    },
+    {
+      "path": "assets/portrait-gina-date-atlas.png",
+      "bytes": 1550014,
+      "sha256": "f88a62964c486f4a96ab0268c79a1e1c864ce134b55f98c2f0f89b2341425224"
+    },
+    {
+      "path": "assets/portrait-gina-date-neutral.png",
+      "bytes": 1616781,
+      "sha256": "14600f69e3ae466cc1b798d0a1a03c95fbf95c1bcb799eb2563e5acebdd268dc"
+    },
+    {
+      "path": "assets/portrait-gina-date-sad.png",
+      "bytes": 1547537,
+      "sha256": "126de1293de942d5949c397a6ec347b883cab2138aa6b1b84ea6a8665952152b"
+    },
+    {
+      "path": "assets/portrait-gina-date-serious.png",
+      "bytes": 1556074,
+      "sha256": "8ce4873b420a844d9b505ff62fe0a84d2dee5cf785192735a356387d737b722a"
+    },
+    {
+      "path": "assets/portrait-gina-date-smile.png",
+      "bytes": 1591436,
+      "sha256": "5f224ace64696be96e337eb5fb053689edf6d4cc47dee48b2a0470ac756e6104"
+    },
+    {
+      "path": "assets/portrait-gina-date-surprise.png",
+      "bytes": 1571774,
+      "sha256": "9e6be7ce26965f9cb597372b8367b761b210a5407f7575a3eac3cdda9904c562"
+    },
+    {
+      "path": "assets/portrait-gina-date-tired.png",
+      "bytes": 1581990,
+      "sha256": "cbedde4734027bc5118ae4225f114bc5bb996fe8a1edd5ac75c4ca3dce7a0e24"
+    },
+    {
+      "path": "assets/portrait-gina-morning-atlas.png",
+      "bytes": 1422587,
+      "sha256": "6908d771bc4d36ebea2bc786badd203842842724df709acbeed06a4a21b4b976"
+    },
+    {
+      "path": "assets/portrait-gina-morning-neutral.png",
+      "bytes": 1239035,
+      "sha256": "f3ef2d2ca9b66c8981ead64b5b219c46544cb85172752b24118f7e50ff01c9b0"
+    },
+    {
+      "path": "assets/portrait-gina-morning-sad.png",
+      "bytes": 1240078,
+      "sha256": "9e86d3fdd277b1e171a710c8321a2adcd390732909e209a4cfaf521089979e57"
+    },
+    {
+      "path": "assets/portrait-gina-morning-serious.png",
+      "bytes": 1236969,
+      "sha256": "e7673f24842b4f646ad62b8735074c4a9e48dc34e534bb3b6160881884b9f0e0"
+    },
+    {
+      "path": "assets/portrait-gina-morning-smile.png",
+      "bytes": 1239901,
+      "sha256": "88bda6428686c55e1e37cc3b2d12842714419351d6b0c6e2cbc83e686b97673b"
+    },
+    {
+      "path": "assets/portrait-gina-morning-surprise.png",
+      "bytes": 1249352,
+      "sha256": "8ea045bea1f344bbb39c9cf3b8b8eb7b803c88f4771bdc7762a58c93609fdbec"
+    },
+    {
+      "path": "assets/portrait-gina-morning-tired.png",
+      "bytes": 1240544,
+      "sha256": "8bc13ff75e769b019124b0f43ef04b0b65ee42f022e0f6e6826fc6baba0ec76a"
+    },
+    {
+      "path": "assets/portrait-gina-stage-atlas.png",
+      "bytes": 1363691,
+      "sha256": "35c8dcb20db1622874067b8572dcf5aa9d747d05036159ab38632e9e50b73875"
+    },
+    {
+      "path": "assets/portrait-gina-stage-neutral.png",
+      "bytes": 1380796,
+      "sha256": "85fe2314d6469754de50f44c189c84a1a4f867f75cb0d327ed45c95d41aa1723"
+    },
+    {
+      "path": "assets/portrait-gina-stage-sad.png",
+      "bytes": 1285896,
+      "sha256": "3e1b6a5aa85346878af59144a4d9ed8317034a0940321687f34da7e7dba2c6b5"
+    },
+    {
+      "path": "assets/portrait-gina-stage-serious.png",
+      "bytes": 1276665,
+      "sha256": "50f1791ce89dd196fa45145dec81ac763da3055063d11eb2abe5405d0e01d116"
+    },
+    {
+      "path": "assets/portrait-gina-stage-smile.png",
+      "bytes": 1281725,
+      "sha256": "59653378de115883dcd03aa8ad562d5ba95c4d52fda3ece05a8285e183a8d559"
+    },
+    {
+      "path": "assets/portrait-gina-stage-surprise.png",
+      "bytes": 1294883,
+      "sha256": "ea77efd46a39f9892df1e1f8b627a36a9cd67da90e96929b64dab526326f5b47"
+    },
+    {
+      "path": "assets/portrait-gina-stage-tired.png",
+      "bytes": 1274723,
+      "sha256": "f7fa6d91d4d91dd2165e967384d0918cbcd20437d70253b50b435c39adfd50e2"
+    },
+    {
+      "path": "assets/portrait-porco-coat-atlas.png",
+      "bytes": 1787936,
+      "sha256": "da07f6e813f2238e722ee75b24d53d4daf8c23e0142af32ae53f58a523b4d367"
+    },
+    {
+      "path": "assets/portrait-porco-flight-atlas.png",
+      "bytes": 1801112,
+      "sha256": "5c5dbfcec50f962cadff210533348e94b1d52f15640a976f3e3d7c2c93edef3c"
+    },
+    {
+      "path": "assets/portrait-porco-goggles-up-atlas.png",
+      "bytes": 1913928,
+      "sha256": "8c132f725a5cf6feab56d0e2e64fa3e3ed27c6955c142e69b50301d8a4a89f86"
+    },
+    {
+      "path": "assets/portrait-porco-work-atlas.png",
+      "bytes": 1816263,
+      "sha256": "fa434306f3d70167a5724941b00b0b537d48fe01d35f37254c57660742a29994"
+    },
+    {
+      "path": "assets/portrait-porco-work-neutral.png",
+      "bytes": 1564793,
+      "sha256": "2cb2705a86e778587d762c667f79619f6ebbdf964a085d66e66ec95f53bf8ef1"
+    },
+    {
+      "path": "assets/portrait-porco-work-sad.png",
+      "bytes": 1661234,
+      "sha256": "db8fcdf5aa45b85abcdc73b930451c2b4d04391f7fc423dd018e583b2fc3a851"
+    },
+    {
+      "path": "assets/portrait-porco-work-serious.png",
+      "bytes": 1660813,
+      "sha256": "5369b5ead4b8f6ce688057518fdb2f7cd20db7c0f63c867f8fc89f8bca2a5467"
+    },
+    {
+      "path": "assets/portrait-porco-work-smile.png",
+      "bytes": 1691926,
+      "sha256": "abefd7f1827f8c5571bcffaee2407ec20b6089e1da72dac771fa58f06710b6ab"
+    },
+    {
+      "path": "assets/portrait-porco-work-surprise.png",
+      "bytes": 1628582,
+      "sha256": "6fc107e006d1e5eb68f24e252dc01cf0d7b6e071eb4ebf47ce7ba59058a4cb2c"
+    },
+    {
+      "path": "assets/portrait-porco-work-tired.png",
+      "bytes": 1642259,
+      "sha256": "d3cac61c11e0aeba95450c72809dd83d994a578e5f99fa178628a4206da18e13"
+    }
+  ],
+  "deletedLegacyTools": [
+    "scripts/integrate-reference-art.mjs",
+    "scripts/create-art-review.py"
+  ],
+  "historicalProof": "docs/FIO-NATIVE.json remains the unchanged v19 record; only its six neutral masters are current. Its thirty non-neutral masters were retired when original bust expressions replaced them in v20."
+}

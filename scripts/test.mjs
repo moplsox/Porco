@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {freshState,applyEffect,matches,tick,recovery,migrate,endingFor,dueMain,mandatoryMapVisit,mapPinFor,availableEvents,chapter,dateLabel,weekday,weather,LOCATION_GROUPS,sceneLines,scheduleConflict,affordable} from '../src/engine.js';
+import {freshState,applyEffect,matches,tick,recovery,migrate,endingFor,dueMain,mandatoryMapVisit,scheduledMapVisit,mapPinFor,availableEvents,chapter,dateLabel,weekday,weather,LOCATION_GROUPS,sceneLines,scheduleConflict,affordable} from '../src/engine.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const names=['common','fio','gina','quests','endings','port'];
 const missing=[...names.map(n=>`data/${n}.json`),'data/jobs.json'].filter(f=>!fs.existsSync(path.join(root,f)));
@@ -102,6 +102,42 @@ test('固定地图入口遵守主线条件、截止日期和回忆日期，不�
  const future={id:'future',kind:'main',day:9,period:2,location:'market'};assert.equal(mandatoryMapVisit(s,[future]),null);
  s.period=2;assert.equal(mandatoryMapVisit(s,[future]).pin,'market');
  const overduePost={id:'overdue-post',kind:'main',day:8,period:0,location:'post'};assert.equal(mandatoryMapVisit(s,[overduePost]).pin,'post','夜间仍要保留过期未读主线的邮局入口');
+});
+test('下一时段固定行程直接预选地图，当前到期主线始终优先',()=>{
+ const s=freshState();Object.assign(s,{day:3,period:0});
+ const due={id:'due',kind:'main',day:3,period:0,location:'kitchen'},next={id:'next',kind:'main',day:3,period:1,location:'sea'};
+ const before=clone(s);let plan=scheduledMapVisit(s,[next,due]);
+ assert.equal(plan.scene,due);assert.equal(plan.pin,'hotel');assert.deepEqual([plan.waitPeriods,plan.day,plan.period],[0,3,0]);
+ s.completed.push(due.id);plan=scheduledMapVisit(s,[next,due]);
+ assert.equal(plan.scene,next);assert.equal(plan.pin,'cove');assert.deepEqual([plan.waitPeriods,plan.day,plan.period],[1,3,1]);
+ assert.deepEqual(s,{...before,completed:['due']},'地图预告不能真实推进时间、地点、奖励或约定');
+ assert.equal(mandatoryMapVisit(s,[next]),null,'未来预告不能成为当前自由活动的硬锁');
+ assert.equal(scheduledMapVisit(s,[{...next,period:2}]),null,'两时段以后的固定剧情不能提前锁定当前地图');
+ assert.equal(scheduledMapVisit(s,[{...next,kind:'event'},{...next,id:'date',kind:'date'},{...next,id:'branch',day:0}]),null);
+ s.sceneId='reading';assert.equal(scheduledMapVisit(s,[next]),null);s.sceneId=null;s.ending='friend';assert.equal(scheduledMapVisit(s,[next]),null);
+});
+test('下一行程预览按跨日后的条件、截止日期和回忆日期解析且不修改存档',()=>{
+ const s=freshState();Object.assign(s,{day:8,period:2,route:'fio'});s.flags={visited:true,visitDay:6};
+ const memory={id:'memory-next-day',kind:'main',day:5,period:0,location:'garden',requires:{route:'fio',flag:'visited'},expiresDay:10,afterMemory:{flag:'visitDay',days:3}};
+ const expired={id:'expired-before-arrival',kind:'main',day:9,period:0,location:'post',expiresDay:8};
+ const before=clone(s),plan=scheduledMapVisit(s,[expired,memory]);
+ assert.equal(plan.scene,memory);assert.equal(plan.pin,'hotel');assert.deepEqual([plan.waitPeriods,plan.day,plan.period],[1,9,0]);
+ assert.deepEqual(s,before,'跨日预告污染了原存档');
+ assert.equal(scheduledMapVisit({...s,route:'gina'},[memory]),null);
+ assert.equal(scheduledMapVisit({...s,flags:{...s.flags,visitDay:7}},[memory]),null,'回忆尚未满指定天数');
+ assert.equal(scheduledMapVisit(s,[expired]),null,'抵达时已经过期的主线不应成为目的地');
+ const final=freshState();Object.assign(final,{day:90,period:2});assert.equal(scheduledMapVisit(final,[]),null,'最后一夜不能再预选不存在的下一时段');
+});
+test('预告模拟真实走时的约定失约与信任变化，但不会提前处罚玩家',()=>{
+ const s=freshState();Object.assign(s,{day:8,period:2,fioTrust:8});
+ s.promises=[{id:'qa-current-promise',person:'fio',day:8,period:2,status:'pending'}];
+ const trustLocked={id:'trusted-only',kind:'main',day:9,period:0,location:'hangar',requires:{fioTrust:8}},
+  missedOnly={id:'after-missed',kind:'main',day:9,period:0,location:'hotel',requires:{flag:'missed_qa-current-promise'}};
+ const before=clone(s),plan=scheduledMapVisit(s,[trustLocked,missedOnly]);
+ assert.equal(plan.scene,missedOnly,'预告条件必须与真正走时后的 dueMain 一致');
+ assert.deepEqual(s,before,'预览不得改变约定状态、信任、失约旗标或日期');
+ const arrived=clone(s);tick(arrived);assert.equal(dueMain(arrived,[trustLocked,missedOnly]).id,plan.scene.id);
+ assert.equal(arrived.promises[0].status,'missed');assert.equal(arrived.fioTrust,6);
 });
 test('所有固定主线的实际地点都有唯一地图入口',()=>{
  const expected={cove:'cove',hangar:'hangar',hotel:'hotel',market:'market',post:'post',lighthouse:'lighthouse',sea:'cove',kitchen:'hotel',garden:'hotel',ferry:'market'};
