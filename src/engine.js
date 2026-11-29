@@ -23,6 +23,18 @@ export function applyEffect(s,e={},source='航行记事'){
 export function tick(s,n=1){for(let i=0;i<n;i++){if(s.day>=90&&s.period>=2)break;s.period++;if(s.period>2){s.period=0;s.day=Math.min(90,s.day+1)}for(const p of s.promises){if(p.status==='pending'&&(s.day>p.day||(s.day===p.day&&s.period>p.period))){p.status='missed';s[p.person+'Trust']-=2;s.flags['missed_'+p.id]=true}}}return s}
 export function endingFor(s){if(s.route==='gina'&&s.flags.ginaAutumnAlone)return 'gina_missed';if(['fio','gina'].includes(s.route)&&s.flags.finalChoice==='part')return s.route+'_missed';if(['fio','gina'].includes(s.route)&&s.flags.finalChoice==='defer')return s.route+'_open';if(s.route==='fio')return s.fioTrust>=8&&s.flags.fioCareer&&(s.flags.fioDistancePlanned||s.flags.fioLongingSpoken)?'fio_good':s.fioTrust>=3?'fio_open':'fio_missed';if(s.route==='gina')return s.ginaTrust>=8&&s.flags.ginaKey?'gina_good':s.ginaTrust>=3?'gina_open':'gina_missed';return s.route==='solo'?'solo':'friend'}
 export function dueMain(s,scenes){return scenes.filter(x=>x.kind==='main'&&x.day>0&&!s.completed.includes(x.id)&&matches(x.requires,s)&&(!x.expiresDay||s.day<=x.expiresDay)&&(!x.afterMemory||(Number.isInteger(s.flags[x.afterMemory.flag])&&s.day>=s.flags[x.afterMemory.flag]+x.afterMemory.days))&&(x.day<s.day||(x.day===s.day&&x.period<=s.period))).sort((a,b)=>a.day-b.day||a.period-b.period||(a.order||0)-(b.order||0))[0]}
+// Scheduled main scenes use one visible map entrance. Prefer a location's own
+// pin; sub-locations share their parent entrance. Sea scenes depart from cove,
+// the first declared sea entrance, instead of unlocking two unrelated pins.
+export function mapPinFor(location){
+ if(Object.prototype.hasOwnProperty.call(LOCATION_GROUPS,location))return location;
+ return Object.entries(LOCATION_GROUPS).find(([,locations])=>locations.includes(location))?.[0]||null;
+}
+export function mandatoryMapVisit(s,scenes){
+ if(s.sceneId||s.ending)return null;
+ const scene=dueMain(s,scenes);
+ return scene?{scene,pin:mapPinFor(scene.location)}:null;
+}
 export function availableEvents(s,scenes,loc){return scenes.filter(x=>['event','date'].includes(x.kind)&&x.day>0&&x.day<=s.day&&x.chapter===chapter(s.day)&&x.period===s.period&&!s.completed.includes(x.id)&&(!s.route||!x.route||x.route===s.route||['friend','solo'].includes(s.route))&&matches(x.requires,s)&&(!loc||(LOCATION_GROUPS[loc]||[loc]).includes(x.location)));}
 export function schedule(s){const p=s.period,w=weather(s.day);return {fio:p===2?'机库关灯后，在旅馆核对工资。':p===0?'菲尔上午试飞，下午回机库。':w==='暴雨'?'菲尔留在机库校验防水。':'菲尔在临时机库，今天仍要交图。',gina:p===0?'吉娜在柜台清点邮件，尚未开餐。':p===1?'吉娜处理码头翻修，傍晚回旅馆。':'吉娜在旅馆。是否唱歌，由她决定。'};}
 export function migrate(raw){if(!raw||raw.version!==1||!Number.isInteger(raw.day)||raw.day<1||raw.day>90||!raw.flags||!Array.isArray(raw.completed))throw Error('这份存档格式不正确。');return {...freshState(),...raw};}

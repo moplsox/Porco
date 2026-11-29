@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {freshState,applyEffect,matches,tick,recovery,migrate,endingFor,dueMain,availableEvents,chapter,dateLabel,weekday,weather,LOCATION_GROUPS,sceneLines,scheduleConflict,affordable} from '../src/engine.js';
+import {freshState,applyEffect,matches,tick,recovery,migrate,endingFor,dueMain,mandatoryMapVisit,mapPinFor,availableEvents,chapter,dateLabel,weekday,weather,LOCATION_GROUPS,sceneLines,scheduleConflict,affordable} from '../src/engine.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const names=['common','fio','gina','quests','endings','port'];
 const missing=[...names.map(n=>`data/${n}.json`),'data/jobs.json'].filter(f=>!fs.existsSync(path.join(root,f)));
@@ -72,6 +72,47 @@ test('强制场景排序、条件和已完成状态',()=>{
  const s=freshState(),sample=[{id:'later',kind:'main',day:2,period:0},{id:'second',kind:'main',day:1,period:1,order:2},{id:'first',kind:'main',day:1,period:1,order:1},{id:'locked',kind:'main',day:1,period:0,requires:{flag:'key'}}];
  assert.equal(dueMain(s,sample),undefined);tick(s);assert.equal(dueMain(s,sample).id,'first');s.completed.push('first');assert.equal(dueMain(s,sample).id,'second');s.completed.push('second');assert.equal(dueMain(s,sample),undefined);s.flags.key=true;assert.equal(dueMain(s,sample).id,'locked');
 });
+test('固定主线与地图共用同一调度结果，只开放一个正确入口',()=>{
+ const s=freshState();Object.assign(s,{day:3,period:1});
+ const main=[
+  {id:'hotel-first',kind:'main',day:3,period:1,order:1,location:'kitchen'},
+  {id:'later-sea',kind:'main',day:3,period:1,order:2,location:'sea'},
+ ];
+ const before=clone(s);let required=mandatoryMapVisit(s,main);
+ assert.equal(required.scene,dueMain(s,main));assert.equal(required.scene.id,'hotel-first');assert.equal(required.pin,'hotel');
+ assert.deepEqual(Object.keys(LOCATION_GROUPS).filter(pin=>pin===required.pin),['hotel']);
+ assert.deepEqual(s,before,'地图调度不能推进时间、地点或奖励');
+ s.completed.push('hotel-first');required=mandatoryMapVisit(s,main);
+ assert.equal(required.scene.id,'later-sea');assert.equal(required.pin,'cove');
+ assert.deepEqual(Object.keys(LOCATION_GROUPS).filter(pin=>pin===required.pin),['cove'],'海上主线只保留一个出发地点');
+ s.completed.push('later-sea');assert.equal(mandatoryMapVisit(s,main),null);
+ s.completed=[];s.sceneId='already-reading';assert.equal(mandatoryMapVisit(s,main),null);
+ s.sceneId=null;s.ending='friend';assert.equal(mandatoryMapVisit(s,main),null);
+});
+test('固定地图入口遵守主线条件、截止日期和回忆日期，不锁定可选事件',()=>{
+ const s=freshState();Object.assign(s,{day:8,period:1,route:'gina'});
+ const memory={id:'memory',kind:'main',day:5,period:0,location:'garden',requires:{route:'fio',flag:'visited'},expiresDay:10,afterMemory:{flag:'visitDay',days:3}};
+ assert.equal(mandatoryMapVisit(s,[memory]),null);
+ s.route='fio';s.flags.visited=true;s.flags.visitDay=6;assert.equal(mandatoryMapVisit(s,[memory]),null);
+ s.day=9;assert.equal(mandatoryMapVisit(s,[memory]).pin,'hotel');
+ s.day=11;assert.equal(mandatoryMapVisit(s,[memory]),null);
+ s.day=9;s.completed.push('memory');assert.equal(mandatoryMapVisit(s,[memory]),null);
+ const optional=[{id:'event',kind:'event',day:1,period:1,location:'hangar'}, {id:'date',kind:'date',day:1,period:1,location:'hotel'}, {id:'branch',kind:'main',day:0,period:1,location:'post'}];
+ assert.equal(mandatoryMapVisit(s,optional),null,'地点专属事件、邀约和选择分支不能锁定整张地图');
+ const future={id:'future',kind:'main',day:9,period:2,location:'market'};assert.equal(mandatoryMapVisit(s,[future]),null);
+ s.period=2;assert.equal(mandatoryMapVisit(s,[future]).pin,'market');
+ const overduePost={id:'overdue-post',kind:'main',day:8,period:0,location:'post'};assert.equal(mandatoryMapVisit(s,[overduePost]).pin,'post','夜间仍要保留过期未读主线的邮局入口');
+});
+test('所有固定主线的实际地点都有唯一地图入口',()=>{
+ const expected={cove:'cove',hangar:'hangar',hotel:'hotel',market:'market',post:'post',lighthouse:'lighthouse',sea:'cove',kitchen:'hotel',garden:'hotel',ferry:'market'};
+ for(const [location,pin] of Object.entries(expected))assert.equal(mapPinFor(location),pin);
+ assert.equal(mapPinFor('unknown-location'),null);
+ for(const sc of scenes.filter(x=>x.kind==='main'&&x.day>0)){
+  const pin=mapPinFor(sc.location);assert.ok(pin,sc.id+'固定主线缺少地图入口：'+sc.location);
+  assert.ok(LOCATION_GROUPS[pin].includes(sc.location));
+ }
+});
+
 test('地图事件遵守章节、时段、路线与一次性限制',()=>{
  const sample=[{id:'a',kind:'event',day:2,period:1,chapter:1,location:'hangar',route:'fio'},{id:'b',kind:'date',day:2,period:1,chapter:1,location:'hotel',route:'gina'},{id:'c',kind:'event',day:0,period:1,chapter:1,location:'hangar'},{id:'d',kind:'event',day:2,period:1,chapter:1,location:'hangar',requires:{flag:'permit'}}];
  const s=freshState();Object.assign(s,{day:2,period:0});assert.deepEqual(availableEvents(s,sample),[]);s.period=1;assert.deepEqual(availableEvents(s,sample).map(x=>x.id),['a','b']);s.route='fio';assert.deepEqual(availableEvents(s,sample).map(x=>x.id),['a']);s.flags.permit=true;assert.deepEqual(availableEvents(s,sample,'hangar').map(x=>x.id),['a','d']);s.completed=['a'];assert.deepEqual(availableEvents(s,sample).map(x=>x.id),['d']);s.route='friend';assert.deepEqual(availableEvents(s,sample).map(x=>x.id),['b','d']);s.day=16;assert.deepEqual(availableEvents(s,sample),[]);

@@ -40,3 +40,15 @@
 .portrait.portrait-bust.portrait-side-right{right:6%;left:auto}
 @media(max-width:760px) and (orientation:portrait){.portrait.portrait-bust{height:48svh;max-height:calc(100svh - 345px);max-width:74vw;bottom:220px}.portrait.portrait-bust.portrait-side-left{left:5%;right:auto}.portrait.portrait-bust.portrait-side-right{right:5%;left:auto}}
 @media(max-height:540px) and (orientation:landscape){.portrait.portrait-bust{height:45svh;max-height:calc(100svh - 210px);max-width:44vw;bottom:132px}}
+
+/* A scheduled story names its destination before the player leaves the map. */
+.map-pin:disabled{cursor:not-allowed;opacity:.38;filter:grayscale(.45);transform:none;pointer-events:none}
+.map-pin.required .pin-dot{background:#c56a50;color:#fff8e6;box-shadow:0 0 0 6px #c56a5024,0 4px 14px #294b4b24}
+.map-pin.required small{max-width:190px;white-space:normal;color:#6f392c;background:#fff8e8}
+.mandatory-map-note{margin:0 0 20px;padding:14px 15px;background:#fff8e8;border:1px solid #c9ab77;border-left:3px solid #b35c45}
+.mandatory-map-note>span{display:block;font-size:9px;letter-spacing:2px;color:#a66a45;margin-bottom:7px}
+.mandatory-map-note>strong{display:block;font-family:var(--serif);font-size:18px;font-weight:500;color:#285158}
+.mandatory-map-note>p{font-size:13px;line-height:1.65;margin:7px 0;color:#6b5541}
+.mandatory-map-note>small{display:block;font-size:10px;line-height:1.7;color:#87836f}
+.rest-btn:disabled,.jump-btn:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:760px){.mandatory-map-note{margin:0;padding:12px 14px;grid-column:1/-1}.map-pin.required small{max-width:140px;font-size:9px}}

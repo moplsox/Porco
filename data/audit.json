@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T16:36:56.746Z",
+  "generatedAt": "2026-11-29T03:52:22.519Z",
   "sourceFiles": [
     "data/common.json",
     "data/fio.json",
@@ -215,10 +215,10 @@
   "status": "passed",
   "testStatus": "passed",
   "tests": {
-    "generatedAt": "2026-11-28T16:36:56.867Z",
+    "generatedAt": "2026-11-29T03:52:22.687Z",
     "status": "passed",
-    "passed": 19,
-    "total": 19,
+    "passed": 22,
+    "total": 22,
     "routes": [
       {
         "route": "fio",
@@ -315,6 +315,18 @@
       },
       {
         "name": "强制场景排序、条件和已完成状态",
+        "status": "passed"
+      },
+      {
+        "name": "固定主线与地图共用同一调度结果，只开放一个正确入口",
+        "status": "passed"
+      },
+      {
+        "name": "固定地图入口遵守主线条件、截止日期和回忆日期，不锁定可选事件",
+        "status": "passed"
+      },
+      {
+        "name": "所有固定主线的实际地点都有唯一地图入口",
         "status": "passed"
       },
       {

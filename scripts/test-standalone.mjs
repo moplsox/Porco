@@ -141,6 +141,38 @@ function createHarness({persisted=new Map(),denied=false,corrupt=false}={}){
  return h;
 }
 
+// Mandatory-story checks go through the same save import, map buttons and
+// dialogue actions as a player. No private app state is changed through the VM.
+const storyScenes=Object.values(payload.files).flat();
+const mapPins=['cove','hangar','hotel','market','post','lighthouse'];
+const currentSavedState=h=>JSON.parse(h.persisted.get('adriatic-auto')).state;
+async function mapFixture({day,period,pending,flags={},route=day>=31?'fio':null,promises=[]}){
+ const h=await createHarness().boot();await h.click('new');
+ const base=(await h.export()).data.state;await h.click('close');
+ const keep=new Set(pending);
+ const state={...structuredClone(base),day,period,route,flags:{...base.flags,...flags},
+  location:'market',sceneId:null,lineIndex:0,activeLines:[],pending:null,context:null,ending:null,
+  completed:storyScenes.filter(sc=>sc.kind==='main'&&sc.day>0&&(sc.day<day||(sc.day===day&&sc.period<=period))&&!keep.has(sc.id)).map(sc=>sc.id),
+  promises:structuredClone(promises)};
+ await h.click('panel:saves');const input=h.find('#import-save');assert.ok(input);
+ input.files=[{text:async()=>JSON.stringify({format:'adriatic-letters',version:1,state})}];
+ await h.change(input);return h;
+}
+function assertMapChoices(h,enabled){
+ const pins=h.actions().filter(el=>el.dataset.action?.startsWith('visit:'));
+ assert.deepEqual(pins.map(el=>el.dataset.action.slice(6)).sort(),[...mapPins].sort(),'Map destinations disappeared');
+ assert.deepEqual(pins.filter(el=>!el.disabled).map(el=>el.dataset.action.slice(6)).sort(),[...enabled].sort(),'Map does not match mandatory destination');
+ return pins;
+}
+async function finishOpenStory(h){
+ for(let i=0;i<300;i++){
+  const state=currentSavedState(h);if(!state.sceneId)return state;
+  const choice=h.actions().find(el=>el.dataset.action?.startsWith('choice:')&&!el.disabled);
+  if(choice)await h.click(choice.dataset.action);else await h.click('advance');
+ }
+ throw Error('Story did not return to map after 300 rendered advances');
+}
+
 await test('实际runtime绘制82个透明PNG槽及8个保留neutral原图槽',async()=>{
  const h=await createHarness().boot(),ids=new Set();let renderedLayers=0;
  for(const [slot,entry] of Object.entries(payload.art.portraits)){
@@ -216,6 +248,58 @@ await test('离线版导入旧平静表情缓存后，三人六表情实际渲�
   assert.deepEqual(restored,oldState,'Expression refresh rewrote imported game state');await h.click('close');cases++;
  }
  assert.equal(h.fetches.length,0);return {oldSaveImports:cases,characters:3,expressionsPerCharacter:6,browserVerification:false};
+});
+await test('固定剧情在地图只开放对应地点，错误地点及跳时入口不能绕过',async()=>{
+ const date=storyScenes.find(sc=>sc.kind==='date'&&sc.route==='fio');assert.ok(date);
+ const h=await mapFixture({day:2,period:1,pending:['common_d2_log'],promises:[{id:'qa-fixed-date',scene:date.id,person:'fio',title:date.title,day:2,period:1,status:'pending'}]});
+ assert.equal(currentSavedState(h).sceneId,null,'Import auto-launched a fixed story before map selection');
+ const pins=assertMapChoices(h,['hangar']);assert.ok(h.app.innerHTML.includes(esc(storyScenes.find(sc=>sc.id==='common_d2_log').title)),'Required story guidance missing');
+ const before=structuredClone(currentSavedState(h));
+ await h.dispatch('click',{target:pins.find(el=>el.dataset.action==='visit:hotel')});
+ assert.deepEqual(currentSavedState(h),before,'A disabled map pin changed state');
+ const blocked=['visit:hotel','visit:post','wait','wait-here','jump','recover','rest','event:fio_e01',`date-now:${date.id}`,`job:${payload.jobs[0].id}`,'attend:qa-fixed-date'];
+ for(const action of blocked){
+  await h.dispatch('click',{target:new Element('button',`data-action="${action}"`,'',h)});
+  assert.deepEqual(currentSavedState(h),before,'Forged action bypassed fixed map lock: '+action);
+ }
+ assertMapChoices(h,['hangar']);
+ // Existing idle saves must show the same destination guidance on Continue.
+ const resumed=await createHarness({persisted:new Map(h.persisted)}).boot();await resumed.click('continue');
+ assert.equal(currentSavedState(resumed).sceneId,null);assertMapChoices(resumed,['hangar']);
+ await h.click('visit:hangar');const started=currentSavedState(h);
+ assert.equal(started.sceneId,'common_d2_log');assert.equal(started.location,'hangar');assert.equal(started.context.kind,'main');
+ await finishOpenStory(h);assertMapChoices(h,mapPins);
+ assert.equal(currentSavedState(h).day,2);assert.equal(currentSavedState(h).period,1,'Zero-cost fixed story consumed a period');
+ return {lockedDestination:'hangar',blockedActions:blocked.length,resumedIdleSave:true};
+});
+await test('固定剧情保留同一时段的先后顺序，子地点与夜间邮局均可正确抵达',async()=>{
+ const queued=await mapFixture({day:49,period:1,pending:['common_d49_seam','fio_swim_echo'],flags:{fioSwimFinished:true,fioSwimVisitDay:40}});
+ assertMapChoices(queued,['market']);await queued.click('visit:market');assert.equal(currentSavedState(queued).sceneId,'common_d49_seam');
+ await finishOpenStory(queued);assert.equal(currentSavedState(queued).sceneId,null);assertMapChoices(queued,['hangar']);
+ await queued.click('visit:hangar');assert.equal(currentSavedState(queued).sceneId,'fio_swim_echo');
+ await finishOpenStory(queued);assertMapChoices(queued,mapPins);
+ const nested=[{day:64,period:2,id:'common_d64_joint',pin:'hotel',location:'kitchen'},
+  {day:32,period:1,id:'common_d32_oldpier',pin:'cove',location:'sea'},
+  {day:3,period:2,id:'common_d3_routes',pin:'post',location:'post'}];
+ for(const c of nested){
+  const h=await mapFixture({day:c.day,period:c.period,pending:[c.id]});assertMapChoices(h,[c.pin]);
+  await h.click('visit:'+c.pin);const state=currentSavedState(h);assert.equal(state.sceneId,c.id);assert.equal(state.location,c.location);
+ }
+ return {samePeriodPriority:['common_d49_seam','fio_swim_echo'],nestedLocations:['kitchen','sea'],nightPostOverride:true};
+});
+await test('邮袋固定剧情仍只耗一个下午，自选地点与事件保持自由选择',async()=>{
+ const mail=await mapFixture({day:3,period:1,pending:['common_mailbag']});assertMapChoices(mail,['lighthouse']);
+ await mail.click('visit:lighthouse');assert.equal(currentSavedState(mail).sceneId,'common_mailbag');assert.equal(currentSavedState(mail).context.cost,1);
+ await finishOpenStory(mail);const end=currentSavedState(mail);
+ assert.deepEqual([end.day,end.period],[3,2],'Mailbag branch consumed the wrong number of periods');
+ assert.ok(end.completed.includes('common_mailbag'));assert.ok(end.completed.includes('common_mail_return'),'Selected mailbag branch was not finished');
+ const free=await mapFixture({day:5,period:0,pending:[],route:'fio'});assertMapChoices(free,mapPins);
+ await free.click('visit:post');assert.equal(currentSavedState(free).location,'post');assert.equal(currentSavedState(free).sceneId,null,'A chosen location launched another location\'s story');
+ assert.ok(free.app.innerHTML.includes('今天的停靠点'));await free.click('close');
+ await free.click('visit:hangar');assert.ok(free.actions().some(el=>el.dataset.action==='event:fio_e02'&&!el.disabled));
+ await free.click('event:fio_e02');const event=currentSavedState(free);
+ assert.equal(event.sceneId,'fio_e02');assert.equal(event.location,'hangar');assert.equal(event.context.kind,'event');
+ return {mailbagPeriods:1,freeMapDestinations:6,chosenOptionalEvent:'fio_e02'};
 });
 await test('损坏的设置、meta与存档JSON不会阻止开局',async()=>{
  const h=await createHarness({corrupt:true}).boot();await h.click('new');assert.ok(h.app.innerHTML.includes(esc(payload.files.common.find(s=>s.id==='opening').lines[0].text)),'Corrupt storage prevents opening');const exported=await h.export();assert.equal(exported.data.state.sceneId,'opening');assert.equal(h.fetches.length,0);
