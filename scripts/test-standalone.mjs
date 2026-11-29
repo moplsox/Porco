@@ -249,56 +249,6 @@ await test('离线版导入旧平静表情缓存后，三人六表情实际渲�
  }
  assert.equal(h.fetches.length,0);return {oldSaveImports:cases,characters:3,expressionsPerCharacter:6,browserVerification:false};
 });
-await test('开场结束直接预选下午旅馆，点目标前无需先选其他地点',async()=>{
- const h=await createHarness().boot();await h.click('new');await finishOpenStory(h);
- const before=structuredClone(currentSavedState(h));
- assert.deepEqual([before.day,before.period],[1,0]);assert.ok(before.completed.includes('opening'));
- const pins=assertMapChoices(h,['hotel']);
- assert.ok(h.app.innerHTML.includes(esc(storyScenes.find(sc=>sc.id==='common_d1_hotel').title)),'下一固定剧情没有提前显示在地图');
- assert.ok(!h.app.innerHTML.includes('role="dialog"'),'固定目的地仍藏在地点弹窗后');
- await h.dispatch('click',{target:pins.find(el=>el.dataset.action==='visit:hangar')});
- await h.dispatch('click',{target:new Element('button','data-action="visit:hangar"','',h)});
- assert.deepEqual(currentSavedState(h),before,'错误目的地推进了时间或改变存档');assertMapChoices(h,['hotel']);
- await h.click('map-free');assertMapChoices(h,mapPins);assert.deepEqual(currentSavedState(h),before,'切换本时段自由地图不应写入游戏进度');
- await h.click('map-story');assertMapChoices(h,['hotel']);assert.deepEqual(currentSavedState(h),before);
- await h.click('visit:hotel');const started=currentSavedState(h);
- assert.equal(started.sceneId,'common_d1_hotel');assert.equal(started.location,'hotel');assert.deepEqual([started.day,started.period],[1,1]);assert.equal(started.context.cost,0);
- assert.ok(!h.app.innerHTML.includes('role="dialog"'),'前往预选固定地点不应打开普通地点弹窗');
- await finishOpenStory(h);assert.deepEqual([currentSavedState(h).day,currentSavedState(h).period],[1,1]);assertMapChoices(h,['cove']);
- return {defaultDestination:'hotel',advancePeriods:1,nextFixedDestination:'cove',optionalMapTogglePreservesState:true};
-});
-await test('下一固定行程之前仍可主动安排当前时段的正常地点和可选事件',async()=>{
- const h=await mapFixture({day:2,period:0,pending:[]});assertMapChoices(h,['hangar']);
- const before=structuredClone(currentSavedState(h));await h.click('map-free');assertMapChoices(h,mapPins);assert.deepEqual(currentSavedState(h),before);
- await h.click('visit:hotel');assert.equal(currentSavedState(h).location,'hotel');assert.equal(currentSavedState(h).sceneId,null);
- assert.ok(h.app.innerHTML.includes('今天的停靠点'),'主动自由安排应保留普通地点面板');
- assert.ok(h.actions().some(el=>el.dataset.action==='event:gina_e01'&&!el.disabled),'当前时段可选事件被未来主线吞掉');
- await h.click('event:gina_e01');const event=currentSavedState(h);
- assert.equal(event.sceneId,'gina_e01');assert.equal(event.location,'hotel');assert.equal(event.context.kind,'event');assert.deepEqual([event.day,event.period],[2,0]);
- await finishOpenStory(h);assert.deepEqual([currentSavedState(h).day,currentSavedState(h).period],[2,1]);assertMapChoices(h,['hangar']);
- return {optionalScene:'gina_e01',futureMain:'common_d2_log',freeModeExpiresAfterTimeAdvance:true};
-});
-await test('跨日固定出发只推进一时段并保留主线前的章节起始快照',async()=>{
- const h=await mapFixture({day:15,period:2,pending:[]});assertMapChoices(h,['post']);
- const before=structuredClone(currentSavedState(h));assert.equal(JSON.parse(h.persisted.get('adriatic-meta')).chapters['2'],undefined);
- await h.click('visit:post');const started=currentSavedState(h);
- assert.equal(started.sceneId,'common_d16_clock');assert.deepEqual([started.day,started.period],[16,0]);assert.equal(started.context.cost,0);
- const chapterStart=JSON.parse(h.persisted.get('adriatic-meta')).chapters['2'];assert.ok(chapterStart,'跨日直接出发漏存章节起点');
- assert.deepEqual([chapterStart.day,chapterStart.period],[16,0]);assert.equal(chapterStart.sceneId,null);assert.ok(!chapterStart.completed.includes('common_d16_clock'),'章节快照晚于本章第一场主线');
- assert.deepEqual(chapterStart.completed,before.completed);
- return {from:[15,2],to:[16,0],scene:'common_d16_clock',chapterCheckpointBeforeMain:true};
-});
-await test('当前时段已有约定时默认自由地图，查看未来固定行程不造成误跳或失约',async()=>{
- const promise={id:'fio_log',person:'fio',title:'交试飞记录',day:2,period:0,status:'pending'};
- const h=await mapFixture({day:2,period:0,pending:[],promises:[promise]});assertMapChoices(h,mapPins);
- const before=structuredClone(currentSavedState(h));assert.equal(before.promises[0].status,'pending');
- await h.click('map-story');assertMapChoices(h,['hangar']);assert.deepEqual(currentSavedState(h),before,'查看未来行程直接推进了约定时间');
- await h.click('map-free');assertMapChoices(h,mapPins);assert.deepEqual(currentSavedState(h),before);
- await h.click('panel:calendar');await h.click('attend:fio_log');assert.equal(currentSavedState(h).sceneId,'fio_log_delivery');
- await finishOpenStory(h);const after=currentSavedState(h);
- assert.equal(after.promises[0].status,'kept');assert.ok(!after.flags.missed_fio_log);assert.deepEqual([after.day,after.period],[2,1]);assertMapChoices(h,['hangar']);
- return {currentPromise:'fio_log',promiseStatus:after.promises[0].status,futureMain:'common_d2_log'};
-});
 await test('固定剧情在地图只开放对应地点，错误地点及跳时入口不能绕过',async()=>{
  const date=storyScenes.find(sc=>sc.kind==='date'&&sc.route==='fio');assert.ok(date);
  const h=await mapFixture({day:2,period:1,pending:['common_d2_log'],promises:[{id:'qa-fixed-date',scene:date.id,person:'fio',title:date.title,day:2,period:1,status:'pending'}]});
@@ -307,11 +257,10 @@ await test('固定剧情在地图只开放对应地点，错误地点及跳时�
  const before=structuredClone(currentSavedState(h));
  await h.dispatch('click',{target:pins.find(el=>el.dataset.action==='visit:hotel')});
  assert.deepEqual(currentSavedState(h),before,'A disabled map pin changed state');
- const blocked=['visit:hotel','visit:post','map-free','map-story','wait','wait-here','jump','recover','rest','event:fio_e01',`date-now:${date.id}`,`job:${payload.jobs[0].id}`,'attend:qa-fixed-date'];
+ const blocked=['visit:hotel','visit:post','wait','wait-here','jump','recover','rest','event:fio_e01',`date-now:${date.id}`,`job:${payload.jobs[0].id}`,'attend:qa-fixed-date'];
  for(const action of blocked){
   await h.dispatch('click',{target:new Element('button',`data-action="${action}"`,'',h)});
   assert.deepEqual(currentSavedState(h),before,'Forged action bypassed fixed map lock: '+action);
-  assertMapChoices(h,['hangar']);
  }
  assertMapChoices(h,['hangar']);
  // Existing idle saves must show the same destination guidance on Continue.

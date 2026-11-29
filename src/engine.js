@@ -35,20 +35,6 @@ export function mandatoryMapVisit(s,scenes){
  const scene=dueMain(s,scenes);
  return scene?{scene,pin:mapPinFor(scene.location)}:null;
 }
-// Plan the map before a destination is chosen. A future plan only looks one
-// period ahead; it never skips free days or mutates the player's real state.
-// Use the real clock rules on a copy so expiry, memory and promises agree with
-// what will actually be due when the player elects to depart.
-export function scheduledMapVisit(s,scenes){
- if(s.sceneId||s.ending)return null;
- const current=mandatoryMapVisit(s,scenes);
- if(current)return {...current,waitPeriods:0,day:s.day,period:s.period};
- const next={...s,flags:{...s.flags},promises:s.promises.map(p=>({...p}))};
- tick(next);
- if(next.day===s.day&&next.period===s.period)return null;
- const upcoming=mandatoryMapVisit(next,scenes);
- return upcoming?{...upcoming,waitPeriods:1,day:next.day,period:next.period}:null;
-}
 export function availableEvents(s,scenes,loc){return scenes.filter(x=>['event','date'].includes(x.kind)&&x.day>0&&x.day<=s.day&&x.chapter===chapter(s.day)&&x.period===s.period&&!s.completed.includes(x.id)&&(!s.route||!x.route||x.route===s.route||['friend','solo'].includes(s.route))&&matches(x.requires,s)&&(!loc||(LOCATION_GROUPS[loc]||[loc]).includes(x.location)));}
 export function schedule(s){const p=s.period,w=weather(s.day);return {fio:p===2?'机库关灯后，在旅馆核对工资。':p===0?'菲尔上午试飞，下午回机库。':w==='暴雨'?'菲尔留在机库校验防水。':'菲尔在临时机库，今天仍要交图。',gina:p===0?'吉娜在柜台清点邮件，尚未开餐。':p===1?'吉娜处理码头翻修，傍晚回旅馆。':'吉娜在旅馆。是否唱歌，由她决定。'};}
 export function migrate(raw){if(!raw||raw.version!==1||!Number.isInteger(raw.day)||raw.day<1||raw.day>90||!raw.flags||!Array.isArray(raw.completed))throw Error('这份存档格式不正确。');return {...freshState(),...raw};}
